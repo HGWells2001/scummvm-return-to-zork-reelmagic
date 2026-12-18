@@ -1,0 +1,34 @@
+MODULE := engines/rtzrm
+
+MODULE_OBJS := \
+	console.o \
+	database.o \
+	graphics.o \
+	made.o \
+	mpegplayer.o \
+	metaengine.o \
+	music.o \
+	pmvplayer.o \
+	redreader.o \
+	resource.o \
+	screen.o \
+	screenfx.o \
+	script.o \
+	scriptfuncs.o \
+	sound.o
+
+
+# This module can be built as a plugin
+ifeq ($(ENABLE_RTZRM), DYNAMIC_PLUGIN)
+PLUGIN := 1
+endif
+
+ifdef USE_MPEG2
+MODULE_OBJS += reelmagic_decoder.o mpegps_decoder.o mpeg.o
+endif
+
+# Include common rules
+include $(srcdir)/rules.mk
+
+# Detection objects
+DETECT_OBJS += $(MODULE)/detection.o
