@@ -1,0 +1,27 @@
+name: Export independent RTZRM source
+on:
+  push:
+    branches: [engine/rtzrm-independent]
+    paths: ['scripts/**', '.github/workflows/export-engine.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Materialize known ReelMagic source
+        shell: powershell
+        run: .\scripts\bootstrap.ps1 -Destination "$env:RUNNER_TEMP\rtz-source"
+      - name: Export independent engine
+        shell: powershell
+        run: python scripts/export_independent.py "$env:RUNNER_TEMP\rtz-source" "$env:RUNNER_TEMP\RTZRM"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RTZRM-engine
+          path: ${{ runner.temp }}/RTZRM/
+          if-no-files-found: error

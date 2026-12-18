@@ -1,19 +1,13 @@
-# Return to Zork ReelMagic – ScummVM engine integration
+# RTZRM independent engine experiment
 
-Unofficial experimental MADE extension, GPL-3.0-or-later. This is a source integration package, not a standalone engine or a complete ScummVM distribution.
+This branch preserves the tested compatibility patch pipeline and adds an exporter for a separate engine, `engines/rtzrm`. It keeps the original MADE engine untouched and isolates the modified MPEG codec and program-stream decoder by renaming their C++ classes. Only the two ReelMagic detection entries are exported. The full 240-line presentation remains the default.
 
-## Integration
+Run the existing bootstrap in Windows PowerShell, then run:
+```powershell
+.\scripts\bootstrap.ps1 -Destination C:\rtz-source
+python scripts/export_independent.py C:\rtz-source C:\RTZRM-engine
+```
 
-Use ScummVM base d16c0c72818d46526406921c25f47432939eb4d7. Apply upstream commits 79d7ee1af3847c28eeee5d90d6cda0252cf5fcb2 and 5c82a3dc97f4768b319fca2afddf436bfae4aca7 from synacktic/scummvm (PRs #7848 and #7849), in that order. Then run scripts/stage.ps1 with -ScummVM pointing to the prepared source tree. Alternatively scripts/bootstrap.ps1 prepares a new source checkout. Compile using your own ScummVM build system with MADE, MPEG2 and MAD support.
+The GitHub Actions export workflow also produces a source ZIP artifact. Copy its engines/rtzrm directory into the pinned ScummVM source and regenerate build metadata. This is an experimental extraction, not a verified binary. Compilation and gameplay tests remain required. The Windows global SDL workaround is not included; use SDL_RENDER_DRIVER=software if needed.
 
-The integration also changes shared video code and Windows presentation code; copying engines/made alone is insufficient. The source transformations and validators are retained because they are required to reconstruct the modified engine. No standalone engine directory has yet been materialized.
-
-## Credits and references
-
-Based on ScummVM and the ReelMagic work by synacktic:
-- https://github.com/scummvm/scummvm/pull/7848
-- https://github.com/scummvm/scummvm/pull/7849
-
-Local compatibility changes were developed with ChatGPT by OpenAI; Massimo Giannelli provided goals, original test material, builds, logs and gameplay feedback. See docs/ for reverse-engineering notes. No proprietary game data is distributed.
-
-The previous Windows autocompiler is preserved on branch archive/full-builder-before-engine-cleanup. Existing releases are unchanged.
+Original ScummVM and synacktic PRs #7848 and #7849 are the basis. Compatibility and extraction work by ChatGPT; goals and testing by Massimo Giannelli. GPL-3.0-or-later. See docs for references. The main branch and releases are unchanged.
