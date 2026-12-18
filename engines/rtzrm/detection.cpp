@@ -33,9 +33,9 @@ static const PlainGameDescriptor madeGames[] = {
 
 #include "rtzrm/detection_tables.h"
 
-class MadeMetaEngineDetection : public AdvancedMetaEngineDetection<Rtzrm::MadeGameDescription> {
+class RtzrmMetaEngineDetection : public AdvancedMetaEngineDetection<Rtzrm::MadeGameDescription> {
 public:
-	MadeMetaEngineDetection() : AdvancedMetaEngineDetection(Rtzrm::gameDescriptions, madeGames) {
+	RtzrmMetaEngineDetection() : AdvancedMetaEngineDetection(Rtzrm::gameDescriptions, madeGames) {
 		_guiOptions = GUIO1(GAMEOPTION_TTS);
 	}
 
@@ -54,7 +54,7 @@ public:
 	ADDetectedGame fallbackDetect(const FileMap &allFiles, const Common::FSList &fslist, ADDetectedGameExtraInfo **extra) const override;
 };
 
-ADDetectedGame MadeMetaEngineDetection::fallbackDetect(const FileMap &allFiles, const Common::FSList &fslist, ADDetectedGameExtraInfo **extra) const {
+ADDetectedGame RtzrmMetaEngineDetection::fallbackDetect(const FileMap &allFiles, const Common::FSList &fslist, ADDetectedGameExtraInfo **extra) const {
 	// Set the default values for the fallback descriptor's ADGameDescription part.
 	Rtzrm::g_fallbackDesc.desc.language = Common::UNK_LANG;
 	Rtzrm::g_fallbackDesc.desc.platform = Common::kPlatformDOS;
@@ -69,4 +69,4 @@ ADDetectedGame MadeMetaEngineDetection::fallbackDetect(const FileMap &allFiles, 
 	return ADDetectedGame();
 }
 
-REGISTER_PLUGIN_STATIC(RTZRM_DETECTION, PLUGIN_TYPE_ENGINE_DETECTION, MadeMetaEngineDetection);
+REGISTER_PLUGIN_STATIC(RTZRM_DETECTION, PLUGIN_TYPE_ENGINE_DETECTION, RtzrmMetaEngineDetection);

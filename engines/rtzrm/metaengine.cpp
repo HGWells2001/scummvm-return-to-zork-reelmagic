@@ -106,7 +106,7 @@ Common::Language MadeEngine::getLanguage() const {
 
 } // End of namespace Rtzrm
 
-class MadeMetaEngine : public AdvancedMetaEngine<Rtzrm::MadeGameDescription> {
+class RtzrmMetaEngine : public AdvancedMetaEngine<Rtzrm::MadeGameDescription> {
 public:
 	const char *getName() const override {
 		return "rtzrm";
@@ -122,7 +122,7 @@ public:
 	Common::KeymapArray initKeymaps(const char *target) const override;
 };
 
-bool MadeMetaEngine::hasFeature(MetaEngineFeature f) const {
+bool RtzrmMetaEngine::hasFeature(MetaEngineFeature f) const {
 	return
 		false;
 }
@@ -132,12 +132,12 @@ bool Rtzrm::MadeEngine::hasFeature(EngineFeature f) const {
 		(f == kSupportsReturnToLauncher);
 }
 
-Common::Error MadeMetaEngine::createInstance(OSystem *syst, Engine **engine, const Rtzrm::MadeGameDescription *desc) const {
+Common::Error RtzrmMetaEngine::createInstance(OSystem *syst, Engine **engine, const Rtzrm::MadeGameDescription *desc) const {
 	*engine = new Rtzrm::MadeEngine(syst,desc);
 	return Common::kNoError;
 }
 
-Common::KeymapArray MadeMetaEngine::initKeymaps(const char *target) const {
+Common::KeymapArray RtzrmMetaEngine::initKeymaps(const char *target) const {
 	using namespace Common;
 	using namespace Rtzrm;
 
@@ -227,7 +227,7 @@ Common::KeymapArray MadeMetaEngine::initKeymaps(const char *target) const {
 }
 
 #if PLUGIN_ENABLED_DYNAMIC(RTZRM)
-	REGISTER_PLUGIN_DYNAMIC(RTZRM, PLUGIN_TYPE_ENGINE, MadeMetaEngine);
+	REGISTER_PLUGIN_DYNAMIC(RTZRM, PLUGIN_TYPE_ENGINE, RtzrmMetaEngine);
 #else
-	REGISTER_PLUGIN_STATIC(RTZRM, PLUGIN_TYPE_ENGINE, MadeMetaEngine);
+	REGISTER_PLUGIN_STATIC(RTZRM, PLUGIN_TYPE_ENGINE, RtzrmMetaEngine);
 #endif
