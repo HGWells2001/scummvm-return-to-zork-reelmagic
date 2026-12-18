@@ -1,13 +1,24 @@
-# RTZRM independent engine experiment
+# RTZRM — Return to Zork ReelMagic
 
-This branch preserves the tested compatibility patch pipeline and adds an exporter for a separate engine, `engines/rtzrm`. It keeps the original MADE engine untouched and isolates the modified MPEG codec and program-stream decoder by renaming their C++ classes. Only the two ReelMagic detection entries are exported. The full 240-line presentation remains the default.
+Experimental independent **ScummVM engine**. This branch contains only the engine source and GPL license; no prebuilt executable, original game files, build scripts, or changes to MADE.
 
-Run the existing bootstrap in Windows PowerShell, then run:
-```powershell
-.\scripts\bootstrap.ps1 -Destination C:\rtz-source
-python scripts/export_independent.py C:\rtz-source C:\RTZRM-engine
+## Integration
+
+Use the compatible ScummVM base commit [d16c0c72818d46526406921c25f47432939eb4d7](https://github.com/scummvm/scummvm/commit/d16c0c72818d46526406921c25f47432939eb4d7). Copy `engines/rtzrm` into that tree. Enable `rtzrm` in your build system and regenerate project/build metadata. For configure-based builds:
+
+```sh
+./configure --disable-all-engines --enable-engine=rtzrm
+make -j2
 ```
 
-The GitHub Actions export workflow also produces a source ZIP artifact. Copy its engines/rtzrm directory into the pinned ScummVM source and regenerate build metadata. This is an experimental extraction, not a verified binary. Compilation and gameplay tests remain required. The Windows global SDL workaround is not included; use SDL_RENDER_DRIVER=software if needed.
+Install libmpeg2, libmad, a compatible SDL backend and the usual ScummVM dependencies. The engine is registered separately as `rtzrm:rtzrm`; the original MADE source does not need to be replaced. The included MPEG player, program-stream decoder, codec and ReelMagic normalization implementation use independent symbols. The two supported data signatures are the original English installed and packed ReelMagic CD versions.
 
-Original ScummVM and synacktic PRs #7848 and #7849 are the basis. Compatibility and extraction work by ChatGPT; goals and testing by Massimo Giannelli. GPL-3.0-or-later. See docs for references. The main branch and releases are unchanged.
+The 240-line video presentation remains the default. No global SDL renderer change is bundled. If Windows SDL2 displays audio but no video, test launching from a command prompt with `set SDL_RENDER_DRIVER=software` before starting ScummVM. This is a workaround, not a guarantee of other graphics modes.
+
+## Status
+
+The source has been exported by the compatibility pipeline. Compilation and gameplay are not yet certified. Do not replace a working installation until tested. [Export/build run](https://github.com/HGWells2001/scummvm-return-to-zork-reelmagic/actions/runs/50374002889).
+
+## Attribution
+
+Based on the GPL-licensed ScummVM MADE engine by the ScummVM contributors, and Brian Sutherland (synacktic)'s changes [#7848](https://github.com/scummvm/scummvm/pull/7848) and [#7849](https://github.com/scummvm/scummvm/pull/7849), with subsequent compatibility work and independent extraction in this repository. Original copyright notices are retained in the source files. Return to Zork and the game data belong to their respective owners; supply your own original game files. GPL-3.0-or-later; see LICENSE.
