@@ -14,6 +14,7 @@ def transform(s):
     s = s.replace("engines/made/", "engines/rtzrm/").replace("engines/made", "engines/rtzrm")
     s = s.replace('"made/', '"rtzrm/').replace('"made"', '"rtzrm"').replace('"made-default"', '"rtzrm-default"')
     s = re.sub(r'\bMade\b', 'Rtzrm', s)
+    s = s.replace("MadeMetaEngine", "RtzrmMetaEngine")
     s = re.sub(r'\bMADE_', 'RTZRM_', s)
     s = re.sub(r'\bENABLE_MADE\b', 'ENABLE_RTZRM', s)
     s = re.sub(r'(?<=\()MADE(?=[,)])', 'RTZRM', s)
