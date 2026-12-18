@@ -1,6 +1,6 @@
 # RTZRM — Return to Zork ReelMagic
 
-Experimental independent **ScummVM engine**. This branch contains only the engine source and GPL license; no prebuilt executable, original game files, build scripts, or changes to MADE.
+Independent **ScummVM engine** (development version). This repository's main source tree contains only the engine source and GPL license; no prebuilt executable, original game files, build scripts, or changes to MADE.
 
 ## Integration
 
@@ -17,7 +17,9 @@ The 240-line video presentation remains the default. No global SDL renderer chan
 
 ## Status
 
-The source has been exported by the compatibility pipeline. Compilation and gameplay are not yet certified. Do not replace a working installation until tested. [Export/build run](https://github.com/HGWells2001/scummvm-return-to-zork-reelmagic/actions/runs/50374002889).
+The Linux CI build passed on the pinned clean ScummVM base with both RTZRM and the unmodified MADE engine enabled. Linking succeeded, and `--list-engines` lists `rtzrm` and `made` separately; `--list-games` lists `rtzrm:rtzrm`. [Successful export/build run](https://github.com/HGWells2001/scummvm-return-to-zork-reelmagic/actions/runs/50374610716).
+
+Actual gameplay, film quality, and Windows/Android builds have not yet been verified. Test with your own game files before replacing a working installation. The previous main tree is preserved in `archive/main-before-rtzrm-independent`; the materialization and CI workflow are retained in `engine/rtzrm-independent`.
 
 ## Attribution
 
