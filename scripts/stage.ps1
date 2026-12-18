@@ -99,7 +99,7 @@ if (-not (Test-Path $madeConfigure -PathType Leaf)) {
     throw "configure.engine MADE non trovato: $madeConfigure"
 }
 
-$cfg = Get-Content $madeConfigure -Raw
+$cfg = (Get-Content $madeConfigure -Raw).Replace("`r`n", "`n")
 $badCfg = 'add_engine made "MADE" yes "" "" "" "midi mpeg2 mad"'
 $goodCfg = 'add_engine made "MADE" yes "" "" "mad" "midi mpeg2"'
 
@@ -124,7 +124,7 @@ if (-not (Test-Path $musicPath -PathType Leaf)) {
     throw "music.cpp MADE non trovato: $musicPath"
 }
 
-$music = Get-Content $musicPath -Raw
+$music = (Get-Content $musicPath -Raw).Replace("`r`n", "`n")
 $oldMusic = @'
 			if (Common::File::exists("rtzcd.red")) {
 				// Installing Return to Zork produces both a SAMPLE.AD and
@@ -133,6 +133,7 @@ $oldMusic = @'
 				adLibInstrumentStream = RedReader::loadFromRed("rtzcd.red", "SAMPLE.AD");
 			}
 '@
+$oldMusic = $oldMusic.Replace("`r`n", "`n")
 $newMusic = @'
 			if (Common::File::exists("rtzcd.red")) {
 				// Installing Return to Zork produces both a SAMPLE.AD and
@@ -145,6 +146,7 @@ $newMusic = @'
 				adLibInstrumentStream = RedReader::loadFromRed("rtzrm.red", "SAMPLE.AD");
 			}
 '@
+$newMusic = $newMusic.Replace("`r`n", "`n")
 
 if ($music.Contains($oldMusic)) {
     $music = $music.Replace($oldMusic, $newMusic)
@@ -154,7 +156,7 @@ if ($music.Contains($oldMusic)) {
     throw "Blocco Miles/RTZ inatteso in music.cpp: patch RTZRM.RED non applicabile."
 }
 
-$musicCheck = Get-Content $musicPath -Raw
+$musicCheck = (Get-Content $musicPath -Raw).Replace("`r`n", "`n")
 if (-not $musicCheck.Contains('Common::File::exists("rtzrm.red")') -or
     -not $musicCheck.Contains('RedReader::loadFromRed("rtzrm.red", "SAMPLE.AD")')) {
     throw "Supporto SAMPLE.AD da RTZRM.RED non presente dopo la patch."
@@ -172,7 +174,7 @@ if (-not (Test-Path $madeCppPath -PathType Leaf)) {
 }
 
 $enc = New-Object System.Text.UTF8Encoding($false)
-$madeCpp = Get-Content $madeCppPath -Raw
+$madeCpp = (Get-Content $madeCppPath -Raw).Replace("`r`n", "`n")
 
 if (-not $madeCpp.Contains('// RTZRM central video pump')) {
     $oldEventTail = @'
@@ -180,6 +182,7 @@ if (-not $madeCpp.Contains('// RTZRM central video pump')) {
 
 }
 '@
+$oldEventTail = $oldEventTail.Replace("`r`n", "`n")
     $newEventTail = @'
 	_system->getAudioCDManager()->update();
 
@@ -190,6 +193,7 @@ if (-not $madeCpp.Contains('// RTZRM central video pump')) {
 
 }
 '@
+$newEventTail = $newEventTail.Replace("`r`n", "`n")
     if (-not $madeCpp.Contains($oldEventTail)) {
         throw "MadeEngine::handleEvents tail inatteso: impossibile aggiungere central video pump."
     }
@@ -197,7 +201,7 @@ if (-not $madeCpp.Contains('// RTZRM central video pump')) {
     [System.IO.File]::WriteAllText($madeCppPath, $madeCpp, $enc)
 }
 
-$madeCheck = Get-Content $madeCppPath -Raw
+$madeCheck = (Get-Content $madeCppPath -Raw).Replace("`r`n", "`n")
 if (-not $madeCheck.Contains('// RTZRM central video pump') -or
     -not $madeCheck.Contains('_mpegPlayer->update();')) {
     throw "Central video pump ReelMagic non presente dopo la patch."
@@ -217,7 +221,7 @@ if (-not (Test-Path $mpegCppPath -PathType Leaf)) { throw "mpegplayer.cpp non tr
 
 $enc = New-Object System.Text.UTF8Encoding($false)
 
-$mpegHeader = Get-Content $mpegHeaderPath -Raw
+$mpegHeader = (Get-Content $mpegHeaderPath -Raw).Replace("`r`n", "`n")
 if (-not $mpegHeader.Contains("isSkippableMovieOpen()")) {
     $resumeDecl = "`tvoid resume();"
     if (-not $mpegHeader.Contains($resumeDecl)) {
@@ -239,11 +243,12 @@ if (-not $mpegHeader.Contains("isSkippableMovieOpen()")) {
 	 */
 	bool skip();
 '@
+$skipDecl = $skipDecl.Replace("`r`n", "`n")
     $mpegHeader = $mpegHeader.Replace($resumeDecl, $resumeDecl + $skipDecl)
     [System.IO.File]::WriteAllText($mpegHeaderPath, $mpegHeader, $enc)
 }
 
-$mpegCpp = Get-Content $mpegCppPath -Raw
+$mpegCpp = (Get-Content $mpegCppPath -Raw).Replace("`r`n", "`n")
 if (-not $mpegCpp.Contains("bool MpegPlayer::skip()")) {
     $closeNeedle = "void MpegPlayer::close() {"
     $closePos = $mpegCpp.IndexOf($closeNeedle)
@@ -270,6 +275,7 @@ bool MpegPlayer::skip() {
 }
 
 '@
+$skipImpl = $skipImpl.Replace("`r`n", "`n")
     $mpegCpp = $mpegCpp.Insert($closePos, $skipImpl)
 
     # Non-MPEG stub.
@@ -283,6 +289,7 @@ void MpegPlayer::resume() {
 
 void MpegPlayer::close() {
 '@
+$stubAnchor = $stubAnchor.Replace("`r`n", "`n")
     $stubReplace = @'
 void MpegPlayer::resume() {
 }
@@ -293,6 +300,7 @@ bool MpegPlayer::skip() {
 
 void MpegPlayer::close() {
 '@
+$stubReplace = $stubReplace.Replace("`r`n", "`n")
     if ($tail.Contains($stubAnchor)) {
         $tail = $tail.Replace($stubAnchor, $stubReplace)
     } elseif (-not $tail.Contains("bool MpegPlayer::skip()")) {
@@ -303,12 +311,13 @@ void MpegPlayer::close() {
 }
 
 $madeCppPath = Join-Path $ScummVM "engines\made\made.cpp"
-$madeCpp = Get-Content $madeCppPath -Raw
+$madeCpp = (Get-Content $madeCppPath -Raw).Replace("`r`n", "`n")
 if (-not $madeCpp.Contains("RTZRM SPACE skip")) {
     $keyAnchor = @'
 		case Common::EVENT_KEYDOWN:
 			// Handle any special keys here
 '@
+$keyAnchor = $keyAnchor.Replace("`r`n", "`n")
     $keyReplacement = @'
 		case Common::EVENT_KEYDOWN:
 			// RTZRM SPACE skip: consume Space while a non-looping ReelMagic
@@ -322,6 +331,7 @@ if (-not $madeCpp.Contains("RTZRM SPACE skip")) {
 
 			// Handle any special keys here
 '@
+$keyReplacement = $keyReplacement.Replace("`r`n", "`n")
     if (-not $madeCpp.Contains($keyAnchor)) {
         throw "EVENT_KEYDOWN anchor inatteso per RTZRM SPACE skip."
     }
@@ -330,9 +340,9 @@ if (-not $madeCpp.Contains("RTZRM SPACE skip")) {
 }
 
 # Structural contract checks after patch.
-$skipH = Get-Content $mpegHeaderPath -Raw
-$skipC = Get-Content $mpegCppPath -Raw
-$skipM = Get-Content $madeCppPath -Raw
+$skipH = (Get-Content $mpegHeaderPath -Raw).Replace("`r`n", "`n")
+$skipC = (Get-Content $mpegCppPath -Raw).Replace("`r`n", "`n")
+$skipM = (Get-Content $madeCppPath -Raw).Replace("`r`n", "`n")
 foreach ($needle in @("bool isSkippableMovieOpen() const", "bool skip();")) {
     if (-not $skipH.Contains($needle)) { throw "SPACE skip header check fallito: $needle" }
 }
@@ -358,7 +368,7 @@ if (-not (Test-Path $detectionTablesPath -PathType Leaf)) { throw "detection_tab
 
 $enc = New-Object System.Text.UTF8Encoding($false)
 
-$detectionCpp = Get-Content $detectionCppPath -Raw
+$detectionCpp = (Get-Content $detectionCppPath -Raw).Replace("`r`n", "`n")
 if (-not $detectionCpp.Contains('{"rtzrm", "Return to Zork (ReelMagic)"}')) {
     $plainRtz = '{"rtz", "Return to Zork"},'
     if (-not $detectionCpp.Contains($plainRtz)) {
@@ -371,7 +381,7 @@ if (-not $detectionCpp.Contains('{"rtzrm", "Return to Zork (ReelMagic)"}')) {
     [System.IO.File]::WriteAllText($detectionCppPath, $detectionCpp, $enc)
 }
 
-$detectionTables = Get-Content $detectionTablesPath -Raw
+$detectionTables = (Get-Content $detectionTablesPath -Raw).Replace("`r`n", "`n")
 
 # Change only the two ReelMagic entries. Their internal game enum remains
 # GID_RTZ and their feature flag remains GF_REELMAGIC.
@@ -380,11 +390,13 @@ $rmInstalledOld = @'
 			"rtz",
 			"ReelMagic V1.00, 5/25/94, installed, CD",
 '@
+$rmInstalledOld = $rmInstalledOld.Replace("`r`n", "`n")
 $rmInstalledNew = @'
 		{
 			"rtzrm",
 			"ReelMagic V1.00, 5/25/94, installed, CD",
 '@
+$rmInstalledNew = $rmInstalledNew.Replace("`r`n", "`n")
 if ($detectionTables.Contains($rmInstalledOld)) {
     $detectionTables = $detectionTables.Replace($rmInstalledOld, $rmInstalledNew)
 } elseif (-not $detectionTables.Contains($rmInstalledNew)) {
@@ -396,11 +408,13 @@ $rmPackedOld = @'
 			"rtz",
 			"ReelMagic V1.00, 5/25/94, CD",
 '@
+$rmPackedOld = $rmPackedOld.Replace("`r`n", "`n")
 $rmPackedNew = @'
 		{
 			"rtzrm",
 			"ReelMagic V1.00, 5/25/94, CD",
 '@
+$rmPackedNew = $rmPackedNew.Replace("`r`n", "`n")
 if ($detectionTables.Contains($rmPackedOld)) {
     $detectionTables = $detectionTables.Replace($rmPackedOld, $rmPackedNew)
 } elseif (-not $detectionTables.Contains($rmPackedNew)) {
@@ -410,8 +424,8 @@ if ($detectionTables.Contains($rmPackedOld)) {
 [System.IO.File]::WriteAllText($detectionTablesPath, $detectionTables, $enc)
 
 # Contract: exactly two rtzrm table entries, both remain GID_RTZ/GF_REELMAGIC.
-$dc = Get-Content $detectionCppPath -Raw
-$dt = Get-Content $detectionTablesPath -Raw
+$dc = (Get-Content $detectionCppPath -Raw).Replace("`r`n", "`n")
+$dt = (Get-Content $detectionTablesPath -Raw).Replace("`r`n", "`n")
 if (-not $dc.Contains('{"rtzrm", "Return to Zork (ReelMagic)"}')) {
     throw "Launcher descriptor ReelMagic non applicato."
 }
@@ -443,11 +457,12 @@ if (-not (Test-Path $surfaceSdlPath -PathType Leaf)) {
 	throw "SurfaceSDL backend non trovato: $surfaceSdlPath"
 }
 
-$surfaceSdl = Get-Content $surfaceSdlPath -Raw
+$surfaceSdl = (Get-Content $surfaceSdlPath -Raw).Replace("`r`n", "`n")
 if (-not $surfaceSdl.Contains("RTZRM native software renderer")) {
 	$rendererAnchor = @'
 #if defined(MACOSX) && SDL_VERSION_ATLEAST(2, 0, 10)
 '@
+$rendererAnchor = $rendererAnchor.Replace("`r`n", "`n")
 	$rendererPatch = @'
 #if defined(WIN32) && !SDL_VERSION_ATLEAST(3, 0, 0)
 	// RTZRM native software renderer: on the tested Windows/SDL2 Direct3D
@@ -459,6 +474,7 @@ if (-not $surfaceSdl.Contains("RTZRM native software renderer")) {
 
 #if defined(MACOSX) && SDL_VERSION_ATLEAST(2, 0, 10)
 '@
+$rendererPatch = $rendererPatch.Replace("`r`n", "`n")
 	if (-not $surfaceSdl.Contains($rendererAnchor)) {
 		throw "SurfaceSDL renderer anchor inatteso for the native build."
 	}
@@ -471,12 +487,13 @@ $gridPath = Join-Path $ScummVM "gui\widgets\grid.h"
 if (-not (Test-Path $gridPath -PathType Leaf)) {
 	throw "Grid launcher non trovata: $gridPath"
 }
-$grid = Get-Content $gridPath -Raw
+$grid = (Get-Content $gridPath -Raw).Replace("`r`n", "`n")
 
 if (-not $grid.Contains("RTZRM launcher icon alias")) {
 	$iconAnchor = @'
 		thumbPath = Common::String::format("icons/%s-%s.png", engineid.c_str(), gameid.c_str());
 '@
+$iconAnchor = $iconAnchor.Replace("`r`n", "`n")
 	$iconPatch = @'
 		thumbPath = Common::String::format("icons/%s-%s.png", engineid.c_str(), gameid.c_str());
 		// RTZRM launcher icon alias: ReelMagic is a variant of Return to Zork,
@@ -484,6 +501,7 @@ if (-not $grid.Contains("RTZRM launcher icon alias")) {
 		if (engineid == "made" && gameid == "rtzrm")
 			thumbPath = "icons/made-rtz.png";
 '@
+$iconPatch = $iconPatch.Replace("`r`n", "`n")
 	if (-not $grid.Contains($iconAnchor)) {
 		throw "GridItemInfo thumbPath anchor inatteso for the native build."
 	}
@@ -492,8 +510,8 @@ if (-not $grid.Contains("RTZRM launcher icon alias")) {
 	[System.IO.File]::WriteAllText($gridPath, $grid, $enc)
 }
 
-$surfaceCheck = Get-Content $surfaceSdlPath -Raw
-$gridCheck = Get-Content $gridPath -Raw
+$surfaceCheck = (Get-Content $surfaceSdlPath -Raw).Replace("`r`n", "`n")
+$gridCheck = (Get-Content $gridPath -Raw).Replace("`r`n", "`n")
 foreach ($needle in @(
 	"RTZRM native software renderer",
 	'SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software")'
@@ -530,12 +548,13 @@ if (-not (Test-Path $madeScreenPath -PathType Leaf)) {
     throw "MADE screen.cpp non trovato: $madeScreenPath"
 }
 
-$madeScreen = Get-Content $madeScreenPath -Raw
+$madeScreen = (Get-Content $madeScreenPath -Raw).Replace("`r`n", "`n")
 if (-not $madeScreen.Contains("RTZRM proportional font width")) {
     $fontOld = @'
 	uint width = 8, height = _font->getHeight();
 	byte *charData = _font->getChar(c);
 '@
+$fontOld = $fontOld.Replace("`r`n", "`n")
     $fontNew = @'
 	// RTZRM proportional font width: FONT resources declare the meaningful
 	// bitmap width for each glyph. Do not render stale bits to its right.
@@ -543,6 +562,7 @@ if (-not $madeScreen.Contains("RTZRM proportional font width")) {
 	uint height = _font->getHeight();
 	byte *charData = _font->getChar(c);
 '@
+$fontNew = $fontNew.Replace("`r`n", "`n")
     if (-not $madeScreen.Contains($fontOld)) {
         throw "Anchor printChar MADE inatteso: impossibile applicare il fix font proporzionale."
     }
@@ -551,7 +571,7 @@ if (-not $madeScreen.Contains("RTZRM proportional font width")) {
     [System.IO.File]::WriteAllText($madeScreenPath, $madeScreen, $enc)
 }
 
-$madeScreenCheck = Get-Content $madeScreenPath -Raw
+$madeScreenCheck = (Get-Content $madeScreenPath -Raw).Replace("`r`n", "`n")
 foreach ($needle in @(
     "RTZRM proportional font width",
     "MIN<uint>(8, _font->getCharWidth(c))"

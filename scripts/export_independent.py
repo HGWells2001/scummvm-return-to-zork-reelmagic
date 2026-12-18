@@ -46,7 +46,7 @@ def export(src, dest):
         engine = package / "engines/rtzrm"
         engine.mkdir(parents=True)
         for p in (src / "engines/made").iterdir():
-            if p.is_file():
+            if p.is_file() and (p.suffix in (".cpp", ".h", ".mk", ".engine", ".pl") or p.name == "POTFILES"):
                 (engine / p.name).write_text(transform(p.read_text(encoding="utf-8-sig")), encoding="utf-8", newline="\n")
         for rel in ("video/reelmagic_decoder.cpp", "video/reelmagic_decoder.h",
                     "video/mpegps_decoder.cpp", "video/mpegps_decoder.h",
@@ -68,12 +68,15 @@ def export(src, dest):
         require(n == 1, "Detection descriptor not found")
         s = s.replace('return "MADE";', 'return "Return to Zork ReelMagic";')
         p.write_text(s, encoding="utf-8")
+        p = engine / "credits.pl"
+        p.write_text(p.read_text().replace('begin_section("MADE")', 'begin_section("RTZRM")'), encoding="utf-8")
         p = engine / "configure.engine"
         p.write_text('add_engine rtzrm "Return to Zork ReelMagic" yes "" "" "mad" "midi mpeg2"\n', encoding="utf-8")
         p = engine / "module.mk"
         s = p.read_text()
         require("ENABLE_RTZRM" in s and "engines/rtzrm" in s, "Invalid module metadata")
         require("magical_mpeg.o" not in s, "Unstaged module")
+        require("# Include common rules" in s, "Missing makefile rules footer")
         s = s.replace("# Include common rules", "ifdef USE_MPEG2\nMODULE_OBJS += reelmagic_decoder.o mpegps_decoder.o mpeg.o\nendif\n\n# Include common rules")
         # MPEGPSDecoder is used only when USE_MPEG2 is enabled in the player.
         p.write_text(s, encoding="utf-8")

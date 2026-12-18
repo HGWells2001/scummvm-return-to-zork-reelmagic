@@ -1,4 +1,4 @@
-name: Export independent RTZRM source
+name: Export and build independent RTZRM
 on:
   push:
     branches: [engine/rtzrm-independent]
@@ -9,6 +9,8 @@ permissions:
 jobs:
   export:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,3 +27,49 @@ jobs:
           name: RTZRM-engine
           path: ${{ runner.temp }}/RTZRM/
           if-no-files-found: error
+      - name: Publish materialized engine to experimental branch
+        if: github.ref == 'refs/heads/engine/rtzrm-independent'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force engines | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\RTZRM\engines\rtzrm" -Destination engines -Recurse -Force
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- engines/rtzrm
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1) {
+            git commit -m "Materialize independent RTZRM engine sources"
+            if ($LASTEXITCODE -ne 0) { throw "Commit failed" }
+            git push origin HEAD:engine/rtzrm-independent
+            if ($LASTEXITCODE -ne 0) { throw "Push failed" }
+          } elseif ($LASTEXITCODE -ne 0) { throw "Git diff failed" }
+  compile:
+    needs: export
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: RTZRM-engine
+          path: engine-package
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libsdl2-dev libmpeg2-4-dev libmad0-dev libogg-dev libvorbis-dev libflac-dev libpng-dev libjpeg-dev zlib1g-dev libfreetype6-dev
+      - name: Fetch pinned clean ScummVM
+        run: |
+          git init scummvm
+          git -C scummvm remote add origin https://github.com/scummvm/scummvm.git
+          git -C scummvm fetch --depth 1 origin d16c0c72818d46526406921c25f47432939eb4d7
+          git -C scummvm checkout FETCH_HEAD
+          cp -a engine-package/engines/rtzrm scummvm/engines/
+      - name: Build RTZRM alongside untouched MADE
+        working-directory: scummvm
+        run: |
+          ./configure --disable-all-engines --enable-engine=rtzrm --enable-engine=made
+          grep -q '^ENABLE_RTZRM' config.mk
+          make -j2
+      - name: Check both engine registrations
+        working-directory: scummvm
+        run: |
+          ./scummvm --list-engines | tee engines.txt
+          grep -E '^rtzrm[[:space:]]' engines.txt
+          grep -E '^made[[:space:]]' engines.txt
+          ./scummvm --list-games | grep -i reelmagic
